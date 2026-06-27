@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate AI App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#10a37f', // ChatGPT-like green
+                        darkbg: '#343541',
+                        sidebar: '#202123',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #777; }
+    </style>
+</head>
+<body class="bg-white dark:bg-darkbg text-gray-800 dark:text-gray-100 h-screen flex overflow-hidden font-sans transition-colors duration-200">
+
+    <!-- Sidebar (Desktop & Mobile) -->
+    <aside id="sidebar" class="bg-gray-50 dark:bg-sidebar w-64 h-full flex flex-col border-r border-gray-200 dark:border-gray-700 transition-transform transform -translate-x-full md:translate-x-0 fixed md:relative z-20">
+        <!-- New Chat Button -->
+        <div class="p-3">
+            <button class="flex items-center gap-3 w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                <i class="fa-solid fa-plus"></i>
+                <span class="font-medium">New chat</span>
+                <i class="fa-solid fa-pen-to-square ml-auto"></i>
+            </button>
+        </div>
+
+        <!-- Chat History -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
+            <div class="text-xs text-gray-500 dark:text-gray-400 font-semibold mb-2 px-2">Today</div>
+            <a href="#" class="flex items-center gap-3 p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 truncate">
+                <i class="fa-regular fa-message"></i> Write a Python script for...
+            </a>
+            <a href="#" class="flex items-center gap-3 p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 truncate">
+                <i class="fa-regular fa-image"></i> Generate a cyberpunk logo
+            </a>
+            
+            <div class="text-xs text-gray-500 dark:text-gray-400 font-semibold mt-4 mb-2 px-2">Previous 7 Days</div>
+            <a href="#" class="flex items-center gap-3 p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 truncate">
+                <i class="fa-regular fa-file-pdf"></i> Summarize annual report PDF
+            </a>
+            <a href="#" class="flex items-center gap-3 p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 truncate">
+                <i class="fa-solid fa-calculator"></i> Calculus integration help
+            </a>
+        </div>
+
+        <!-- User Profile & Settings -->
+        <div class="p-3 border-t border-gray-200 dark:border-gray-700 space-y-2 text-sm">
+            <button class="flex items-center gap-3 w-full p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 text-left text-yellow-600 dark:text-yellow-400">
+                <i class="fa-solid fa-star"></i> Upgrade to Pro
+            </button>
+            <button onclick="toggleDarkMode()" class="flex items-center gap-3 w-full p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 text-left">
+                <i class="fa-solid fa-moon"></i> Toggle Dark Mode
+            </button>
+            <div class="flex items-center gap-3 p-2 mt-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-800 cursor-pointer">
+                <img src="https://ui-avatars.com/api/?name=User&background=10a37f&color=fff" alt="User" class="w-8 h-8 rounded-full">
+                <div class="font-medium truncate">User Profile</div>
+                <i class="fa-solid fa-ellipsis ml-auto"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay for Mobile Sidebar -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-10 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full relative">
+        
+        <!-- Mobile Header -->
+        <header class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 md:hidden bg-white dark:bg-darkbg">
+            <button onclick="toggleSidebar()" class="text-gray-500 hover:text-gray-800 dark:hover:text-white">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <div class="font-semibold">Ultimate AI</div>
+            <button class="text-gray-500 hover:text-gray-800 dark:hover:text-white">
+                <i class="fa-solid fa-plus text-xl"></i>
+            </button>
+        </header>
+
+        <!-- Model Selector (Header) -->
+        <div class="hidden md:flex items-center justify-center p-3 border-b border-gray-200 dark:border-gray-700 sticky top-0 bg-white/90 dark:bg-darkbg/90 backdrop-blur-sm z-10">
+            <select class="bg-transparent font-semibold text-lg cursor-pointer outline-none hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-lg transition-colors appearance-none text-center">
+                <option>GPT-4 (Premium)</option>
+                <option>Gemini 1.5 Pro</option>
+                <option>Claude 3.5 Sonnet</option>
+                <option>Stable Diffusion 3</option>
+            </select>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 flex flex-col items-center">
+            
+            <!-- Welcome Screen (Shown when empty) -->
+            <div class="flex-1 flex flex-col items-center justify-center text-center max-w-2xl w-full my-auto">
+                <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg shadow-primary/30">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-8">How can I help you today?</h1>
+                
+                <!-- Prompt Templates -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                    <button class="p-4 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 text-left transition-colors text-sm">
+                        <div class="font-semibold mb-1"><i class="fa-solid fa-image text-blue-500 mr-2"></i> Generate an Image</div>
+                        <div class="text-gray-500 dark:text-gray-400">A cinematic 8k render of a futuristic city</div>
+                    </button>
+                    <button class="p-4 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 text-left transition-colors text-sm">
+                        <div class="font-semibold mb-1"><i class="fa-solid fa-code text-green-500 mr-2"></i> Code Assistant</div>
+                        <div class="text-gray-500 dark:text-gray-400">Write a React component for a login form</div>
+                    </button>
+                    <button class="p-4 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 text-left transition-colors text-sm">
+                        <div class="font-semibold mb-1"><i class="fa-solid fa-file-pdf text-red-500 mr-2"></i> PDF Analysis</div>
+                        <div class="text-gray-500 dark:text-gray-400">Upload a document and get a summary</div>
+                    </button>
+                    <button class="p-4 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 text-left transition-colors text-sm">
+                        <div class="font-semibold mb-1"><i class="fa-solid fa-language text-purple-500 mr-2"></i> Translate</div>
+                        <div class="text-gray-500 dark:text-gray-400">Translate this text from English to Hindi</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Example Chat Messages (Hidden initially, shown here for structure) -->
+            <!-- 
+            <div class="w-full max-w-3xl flex gap-4">
+                <img src="https://ui-avatars.com/api/?name=User&background=10a37f&color=fff" class="w-8 h-8 rounded-full">
+                <div class="pt-1">Explain quantum computing simply.</div>
+            </div>
+            <div class="w-full max-w-3xl flex gap-4">
+                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white flex-shrink-0"><i class="fa-solid fa-robot"></i></div>
+                <div class="pt-1 text-gray-700 dark:text-gray-300">Quantum computing uses the principles of quantum mechanics...</div>
+            </div> 
+            -->
+            
+            <div class="h-24"></div> <!-- Bottom spacer -->
+        </div>
+
+        <!-- Input Area -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white via-white to-transparent dark:from-darkbg dark:via-darkbg dark:to-transparent">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="flex items-end gap-2 bg-white dark:bg-[#40414f] border border-gray-300 dark:border-gray-600 rounded-xl shadow-md p-2">
+                    
+                    <!-- File Upload Button -->
+                    <button class="p-2 text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition-colors">
+                        <i class="fa-solid fa-paperclip text-lg"></i>
+                    </button>
+                    
+                    <!-- Text Area -->
+                    <textarea 
+                        class="w-full max-h-48 bg-transparent outline-none resize-none py-2 text-sm sm:text-base" 
+                        rows="1" 
+                        placeholder="Message Ultimate AI... (Upload PDFs, Images, or Type)"
+                        oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+                    
+                    <!-- Voice Input Button -->
+                    <button class="p-2 text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition-colors">
+                        <i class="fa-solid fa-microphone text-lg"></i>
+                    </button>
+
+                    <!-- Send Button -->
+                    <button class="p-2 bg-primary text-white rounded-lg hover:bg-[#0e906f] transition-colors flex-shrink-0">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="text-center text-xs text-gray-500 mt-2">
+                    Ultimate AI can make mistakes. Consider verifying important information.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Simple JavaScript for interactivity -->
+    <script>
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Toggle Mobile Sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
